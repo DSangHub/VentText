@@ -1,6 +1,7 @@
 // Public copy only. User-entered complaints, business names, receipts and phone
 // numbers are never translated or sent to a translation service.
 const es = {
+  'When you request public posting by text, we may send the proposed complaint excerpt to OpenAI for moderation. We do not send your phone number, private replies or receipt attachments to that service. Text RESOLVED with your vent code to close the conversation and hide it from the public feed once the business has addressed your issue.':'Cuando solicitas publicar por SMS, podemos enviar el extracto propuesto a OpenAI para moderación. No enviamos a ese servicio tu número de teléfono, tus respuestas privadas ni los recibos adjuntos. Envía RESOLVED con el código de tu queja para cerrar la conversación y ocultarla del tablón público cuando el negocio haya resuelto el problema.',
   'Home':'Inicio','How It Works':'Cómo funciona','For Merchants':'Para comercios','For businesses':'Para negocios',
   'Business Sign up / Sign in':'Registro / acceso de negocios','Business sign up / sign in':'Registro / acceso de negocios',
   'FAQ':'Preguntas frecuentes','Sign Up':'Registrarse','Sign Up for Texts':'Registrarse para mensajes',
