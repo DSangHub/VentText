@@ -8,6 +8,7 @@
 // (rate limit + severity) -> store -> push realtime event -> reply to customer.
 
 import twilio from 'twilio';
+import { moderatePublicComment } from '../_lib/public-moderation.js';
 import { getDb } from '../_lib/db.js';
 import { sendSms } from '../_lib/twilio.js';
 import { resolveMerchant, parseBusinessRequest, parseVent } from '../_lib/merchants.js';
@@ -88,10 +89,10 @@ export default async function handler(req, res) {
 
     // Publishing is a separate, explicit choice made from the same phone.
     // Nothing in a private SMS thread or a receipt is published by default.
-    const visibility = body.trim().match(/^(POST|REMOVE)\s+([a-f0-9]{8})$/i);
+    const visibility = body.trim().match(/^(POST|REMOVE|RESOLVED)\s+([a-f0-9]{8})$/i);
     if (visibility) {
       const target = await db.query(
-        `SELECT c.id, m.body AS first_vent FROM conversations c
+        `SELECT c.id, c.status, m.body AS first_vent FROM conversations c
            JOIN LATERAL (
              SELECT body FROM messages WHERE conversation_id=c.id AND direction='inbound'
                AND body ~* '^\\s*VENT(-ES)?:' ORDER BY created_at LIMIT 1
@@ -101,7 +102,7 @@ export default async function handler(req, res) {
       );
       let reply = 'That vent code was not found for this phone.';
       if (target.rows.length === 1) {
-        const { id, first_vent } = target.rows[0];
+        const { id, status, first_vent } = target.rows[0];
         const parsed = parseVent(first_vent);
         const spanish = parsed?.lang === 'es';
         const logged = await db.query(
@@ -110,19 +111,26 @@ export default async function handler(req, res) {
           [id, body, sid]
         );
         if (!logged.rows.length) return res.status(200).set('Content-Type', 'text/xml').send('<Response></Response>');
-        if (visibility[1].toUpperCase() === 'REMOVE') {
+        const action = visibility[1].toUpperCase();
+        if (action === 'RESOLVED') {
+          await db.query("UPDATE conversations SET status='RESOLVED', resolved_at=COALESCE(resolved_at,now()), public_consent_at=NULL, public_excerpt=NULL WHERE id=$1", [id]);
+          reply = spanish ? 'Marcamos tu queja como resuelta y la quitamos del tablón. Tu conversación privada sigue guardada.' : 'Marked resolved and removed from the local feed. Your private conversation is still saved.';
+        } else if (action === 'REMOVE') {
           await db.query('UPDATE conversations SET public_consent_at=NULL, public_excerpt=NULL WHERE id=$1', [id]);
           reply = spanish ? 'Se quitó del tablón local. Tu conversación privada sigue guardada.' : 'Removed from the public local feed. Your private conversation is still saved.';
-        } else if (parsed && isSafePublicText(parsed.complaint)) {
-          await db.query(
+        } else if (status === 'RESOLVED') {
+          reply = spanish ? 'Esta queja ya está resuelta y no se puede publicar.' : 'This vent is resolved and cannot be posted again.';
+        } else if (parsed && isSafePublicText(parsed.complaint) &&
+            await moderatePublicComment(parsed.complaint.slice(0, 300), fetch, { requireAI: true }) === 'visible') {
+          const published = await db.query(
             `UPDATE conversations SET public_consent_at=now(), public_excerpt=$2
-             WHERE id=$1 AND zip_code=$3`, [id, parsed.complaint.slice(0, 300), parsed.zip]
+             WHERE id=$1 AND zip_code=$3 AND status <> 'RESOLVED'`, [id, parsed.complaint.slice(0, 300), parsed.zip]
           );
-          reply = spanish
-            ? `Tu queja aparece en el tablón local de ${parsed.zip}, sin tu número ni recibo. Responde REMOVE ${visibility[2].toUpperCase()} para ocultarla.`
-            : `Your vent is now visible in the ${parsed.zip} local feed without your phone number or receipt. Text REMOVE ${visibility[2].toUpperCase()} to hide it.`;
+          reply = !published.rowCount ? (spanish ? 'No se publicó la queja.' : 'The vent was not published.') : spanish
+            ? `Tu queja aparece en el tablón local de ${parsed.zip}, sin tu número ni recibo. Responde REMOVE ${visibility[2].toUpperCase()} para ocultarla. Si el negocio resolvió el problema, responde RESOLVED ${visibility[2].toUpperCase()}.`
+            : `Your vent is now visible in the ${parsed.zip} local feed without your phone number or receipt. Text REMOVE ${visibility[2].toUpperCase()} to hide it. If the business fixed the issue, text RESOLVED ${visibility[2].toUpperCase()}.`;
         } else {
-          reply = spanish ? 'El texto podría contener datos personales o de cuenta. Sigue privado. Para publicar, envía otra queja sin esos datos.' : 'This text contains possible contact or account details. It remains private. To post, send a new vent without personal information.';
+          reply = spanish ? 'No pudimos aprobar el texto para publicación. Tu queja sigue privada.' : 'The text could not be cleared for publication. Your vent remains private.';
         }
       }
       await sendSms(fromNumber, reply);
