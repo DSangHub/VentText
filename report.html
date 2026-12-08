@@ -6,6 +6,16 @@
 </style></head><body>
 <nav class="nav"><div class="nav-inner"><a class="logo" href="index.html"><span class="dot"></span>VentText</a><div class="nav-links"><a href="index.html">Home</a><a href="local.html">Local vents</a><a href="merchant-signup.html">For businesses</a></div></div></nav>
 <main class="report"><div class="eyebrow">Retail · utilities · cable · and more</div><h1>Tell us what happened.</h1><p>Vent about any business or service. No account or receipt required. Your message stays private unless you choose to post it to the local feed later.</p>
+<details class="report-card" id="ventHelp">
+<summary>Do you need help posting a Vent?</summary>
+<p>Choose what you want to do.</p>
+<button type="button" class="location-button" data-help-topic="local">Local public vent</button>
+<button type="button" class="location-button" data-help-topic="business">Private vent about a business</button>
+<button type="button" class="location-button" data-help-topic="other">Other service provider</button>
+<div id="ventHelpSteps" aria-live="polite"></div>
+<button type="button" class="location-button" id="ventAiHelp" hidden>Explain these steps with AI</button>
+<p id="ventAiAnswer" aria-live="polite" style="white-space:pre-wrap"></p>
+</details>
 <div class="report-card"><form id="reportForm">
 <div id="codeBox" hidden><label for="code">Checkout code from QR</label><input id="code" maxlength="24" autocomplete="off" readonly><p class="help">This code routes your text to the business that displayed the QR.</p></div>
 <label for="category">Type of business or service</label><select id="category" required><option value="">Choose one</option><option>Retail</option><option>Restaurant</option><option>Utility</option><option>Cable &amp; internet</option><option>Banking</option><option>Healthcare</option><option>Travel</option><option>Other</option></select>
@@ -40,4 +50,4 @@ locateZip.addEventListener('click',()=>{
   },()=>{if(request===locationRequest){locationStatus.textContent='Location was not shared. Enter your ZIP code instead.';locateZip.disabled=false}},{timeout:10000,maximumAge:300000});
 });
 document.getElementById('reportForm').addEventListener('submit',event=>{event.preventDefault();const category=document.getElementById('category').value,business=document.getElementById('business').value.trim(),zip=document.getElementById('zip').value.trim(),complaint=document.getElementById('complaint').value.trim(),error=document.getElementById('error');if(!/^[0-9]{5}$/.test(zip)||!business||business.includes('|')||complaint.length<10||complaint.includes('|')){error.textContent='Enter a five-digit ZIP, a business name, and at least ten characters describing what happened. Avoid the | character.';return}error.textContent='';const spanish=document.documentElement.lang==='es';const prefix=spanish?'VENT-ES: ':'VENT: ';const text=document.getElementById('code').value?document.getElementById('code').value+' - '+(spanish?'ES: ':'')+complaint:prefix+category+' | '+business+' | '+zip+' | '+complaint;location.href='sms:+15595505388?&body='+encodeURIComponent(text)});
-</script><script defer src="/i18n.js"></script></body></html>
+</script><script defer src="/browser/vent-help.js"></script><script defer src="/i18n.js"></script></body></html>
