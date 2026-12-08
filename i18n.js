@@ -182,6 +182,10 @@ const es = {
   'Enter a five-digit ZIP, a business name, and at least ten characters describing what happened. Avoid the | character.':'Introduce un código postal de cinco dígitos, el nombre del negocio y una descripción de al menos diez caracteres. Evita el carácter |.',
   'For example, a store or cable provider':'Por ejemplo, una tienda o proveedor de cable','Tell us about the service or experience':'Cuéntanos sobre el servicio o la experiencia',
   'Enter ZIP code':'Introduce el código postal','Registration number and state/county agency':'Número de registro y entidad estatal o del condado',
+  'Find an approximate ZIP with your permission, or enter a ZIP yourself. Check the ZIP before sending.':'Con tu permiso, podemos buscar un código postal aproximado. También puedes escribirlo. Compruébalo antes de enviar.',
+  'Using the ZIP code you entered.':'Usaremos el código postal que escribiste.',
+  'Approximate ZIP added. Check it before sending.':'Añadimos un código postal aproximado. Compruébalo antes de enviar.',
+  'Could not find your ZIP. Enter it instead.':'No encontramos tu código postal. Escríbelo tú mismo.',
 };
 
 Object.assign(es, {
