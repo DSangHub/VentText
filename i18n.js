@@ -186,6 +186,25 @@ const es = {
   'Using the ZIP code you entered.':'Usaremos el código postal que escribiste.',
   'Approximate ZIP added. Check it before sending.':'Añadimos un código postal aproximado. Compruébalo antes de enviar.',
   'Could not find your ZIP. Enter it instead.':'No encontramos tu código postal. Escríbelo tú mismo.',
+  'Sign in with a confirmed email to like, comment or report. Sending a complaint never requires an account.':'Inicia sesión con un correo confirmado para indicar que estás de acuerdo, comentar o denunciar. Enviar una queja no requiere cuenta.',
+  'Email':'Correo electrónico','Password':'Contraseña','Create account':'Crear cuenta',
+  'Already registered? Sign in':'¿Ya tienes cuenta? Inicia sesión','Comments':'Comentarios','Agree':'De acuerdo',
+  'No comments yet.':'Aún no hay comentarios.','Community member':'Miembro de la comunidad',
+  'Verified business owner':'Propietario de negocio verificado','Reply as business':'Responder como negocio','Reply':'Responder',
+  'Report':'Denunciar','Report reason':'Motivo de la denuncia','Harassment':'Acoso',
+  'Personal information':'Datos personales','Spam':'Correo no deseado','Submit report':'Enviar denuncia',
+  'Verified business response':'Respuesta del negocio verificado','Your comment':'Tu comentario',
+  'Post comment':'Publicar comentario','Confirm your email and sign in above to join the discussion.':'Confirma tu correo e inicia sesión arriba para participar.',
+  'Signed in. You can like, comment and report public vents.':'Sesión iniciada. Puedes indicar que estás de acuerdo, comentar y denunciar quejas públicas.',
+  'Confirm your email and sign in to participate.':'Confirma tu correo e inicia sesión para participar.',
+  'Check your email to confirm the account, then return here and sign in.':'Revisa tu correo para confirmar la cuenta; luego vuelve e inicia sesión.',
+  'Report received. Thank you.':'Denuncia recibida. Gracias.','Comment posted.':'Comentario publicado.',
+  'Comment held for review; it is not public.':'Comentario pendiente de revisión; no es público.',
+  'Signed out.':'Sesión cerrada.','Sign in is unavailable. Public vents remain readable.':'El acceso no está disponible. Aún puedes leer las quejas públicas.',
+  'Public vents':'Quejas públicas','Last updated: December 8, 2026':'Última actualización: 8 de diciembre de 2026',
+  'Community account and interaction data':'Datos de la cuenta comunitaria y sus interacciones',
+  ': a confirmed email account is required to like, comment, reply or report in the public local feed. We store the account ID, likes, public comment text, reports and timestamps. We do not display the account email or connect it to a customer\'s SMS phone number on the feed.':': necesitas una cuenta con correo confirmado para indicar que estás de acuerdo, comentar, responder o denunciar en el tablón local. Guardamos el ID de cuenta, las reacciones, los comentarios públicos, las denuncias y las fechas. No mostramos el correo ni lo vinculamos con el número SMS del cliente en el tablón.',
+  'To show public likes and moderated comments, label replies from verified business owners, and review reports of inappropriate comments. Public comments are screened for contact details and harmful content. When configured, our moderation provider may process comment text for this purpose. Flagged or repeatedly reported comments are hidden pending review. Do not put phone numbers, receipts or private account details in comments.':'Para mostrar reacciones y comentarios moderados, identificar respuestas de negocios verificados y revisar denuncias. Revisamos los comentarios para detectar datos de contacto y contenido dañino. Cuando está configurado, un proveedor de moderación puede procesar el texto. Los comentarios señalados o denunciados repetidamente se ocultan mientras se revisan. No incluyas teléfonos, recibos ni datos privados en comentarios.',
 };
 
 Object.assign(es, {
@@ -276,7 +295,7 @@ const originals = new WeakMap();
 let lang = 'en';
 const known = new Set(Object.keys(es));
 function translateNode(node) {
-  if (node.parentElement?.closest('script,style,[data-no-translate],#messages,.convo .preview,.vent .bubble,.vent .meta,#replyInput,#readyName,#signedEmail')) return;
+  if (node.parentElement?.closest('script,style,[data-no-translate],#messages,.convo .preview,.vent .bubble,.vent .meta,.comment-body,#replyInput,#readyName,#signedEmail')) return;
   const value = node.nodeValue;
   if (!value?.trim()) return;
   let entry = originals.get(node);

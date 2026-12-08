@@ -9,8 +9,10 @@ export default async function handler(req, res) {
   if (!/^\d{5}$/.test(zip)) return res.status(400).json({ error: 'Enter a five-digit ZIP code.' });
   try {
     const result = await getDb().query(
-      `SELECT m.name AS business, c.category, c.zip_code AS zip,
-              c.public_excerpt AS text, c.public_consent_at AS posted_at, c.status
+      `SELECT c.id, m.name AS business, c.category, c.zip_code AS zip,
+              c.public_excerpt AS text, c.public_consent_at AS posted_at, c.status,
+              (SELECT count(*)::int FROM public_vent_likes l WHERE l.vent_id=c.id) AS likes,
+              (SELECT count(*)::int FROM public_vent_comments pc WHERE pc.vent_id=c.id AND pc.status='visible') AS comments
          FROM conversations c JOIN merchants m ON m.id=c.merchant_id
         WHERE c.zip_code=$1 AND c.public_consent_at IS NOT NULL
           AND c.public_excerpt IS NOT NULL
