@@ -1,6 +1,12 @@
 // Public copy only. User-entered complaints, business names, receipts and phone
 // numbers are never translated or sent to a translation service.
 const es = {
+  "Types of vents":"Tipos de quejas",
+  "Long lines":"Filas largas",
+  "Rude service":"Atención grosera",
+  "Cannot get a hold of anyone":"No logro comunicarme con nadie",
+  "Long hold time":"Larga espera al teléfono",
+  "Add your own":"Escribe tu propia queja",
   'Do you need help posting a Vent?':'¿Necesitas ayuda para publicar una queja?',
   'Choose what you want to do.':'Elige lo que quieres hacer.',
   'Local public vent':'Queja pública local',
