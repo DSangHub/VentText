@@ -49,5 +49,18 @@ locateZip.addEventListener('click',()=>{
     }finally{if(request===locationRequest)locateZip.disabled=false}
   },()=>{if(request===locationRequest){locationStatus.textContent='Location was not shared. Enter your ZIP code instead.';locateZip.disabled=false}},{timeout:10000,maximumAge:300000});
 });
+{
+  const drafts = new Map([["lines",["The line was too long.","La fila era demasiado larga."]],["rude",["The service was rude.","La atención fue grosera."]],["unreachable",["I couldn't get a hold of anyone.","No pude comunicarme con nadie."]],["hold",["I was on hold for too long.","Me dejaron esperando demasiado tiempo al teléfono."]]]);
+  const draft = drafts.get(new URLSearchParams(location.search).get('vent'));
+  const input = document.getElementById('complaint');
+  if (draft && !input.value) {
+    let edited = false;
+    const fill = () => { if (!edited) input.value = draft[document.documentElement.lang === 'es' ? 1 : 0]; };
+    input.addEventListener('input', () => { edited = true; });
+    document.addEventListener('venttext:language', fill);
+    document.addEventListener('DOMContentLoaded', fill);
+    fill();
+  }
+}
 document.getElementById('reportForm').addEventListener('submit',event=>{event.preventDefault();const category=document.getElementById('category').value,business=document.getElementById('business').value.trim(),zip=document.getElementById('zip').value.trim(),complaint=document.getElementById('complaint').value.trim(),error=document.getElementById('error');if(!/^[0-9]{5}$/.test(zip)||!business||business.includes('|')||complaint.length<10||complaint.includes('|')){error.textContent='Enter a five-digit ZIP, a business name, and at least ten characters describing what happened. Avoid the | character.';return}error.textContent='';const spanish=document.documentElement.lang==='es';const prefix=spanish?'VENT-ES: ':'VENT: ';const text=document.getElementById('code').value?document.getElementById('code').value+' - '+(spanish?'ES: ':'')+complaint:prefix+category+' | '+business+' | '+zip+' | '+complaint;location.href='sms:+15595505388?&body='+encodeURIComponent(text)});
 </script><script defer src="/browser/vent-help.js"></script><script defer src="/i18n.js"></script></body></html>
